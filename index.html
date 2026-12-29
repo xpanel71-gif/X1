@@ -209,22 +209,32 @@ footer{position:relative;z-index:5;flex:0 0 auto;padding:8px 12px;
   const boot=document.getElementById('x1Boot');
   const code=document.getElementById('bootCode');
   const credit=document.getElementById('bootCredit');
-  const lines='> Initializing X1...\n> Loading AI interface...\n> System ready.';
+  const lines=['> Initializing X1 AI...', '> Loading AI interface...', '> System ready.'];
   const name='Developed by Umesh';
-  let i=0,j=0;
-  function finish(){boot.classList.add('done');setTimeout(()=>boot.remove(),500);}
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    code.textContent=lines;credit.textContent=name;setTimeout(finish,700);return;
+  const letterDelay=110, wordDelay=350, lineDelay=450;
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function typeText(element, text){
+    for(const ch of text){
+      element.textContent+=ch;
+      await sleep(ch===' '?wordDelay:letterDelay);
+    }
   }
-  function typeCode(){
-    if(i<lines.length){code.textContent=lines.slice(0,++i);setTimeout(typeCode,22);}
-    else setTimeout(typeName,120);
+  async function start(){
+    const startTime=performance.now();
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      code.textContent=lines.join('\n'); credit.textContent=name;
+    }else{
+      for(const line of lines){
+        await typeText(code,line); code.textContent+='\n';
+        await sleep(lineDelay);
+      }
+      await typeText(credit,name);
+    }
+    await sleep(Math.max(1000,7000-(performance.now()-startTime)));
+    boot.classList.add('done');
+    setTimeout(()=>boot.remove(),500);
   }
-  function typeName(){
-    if(j<name.length){credit.textContent=name.slice(0,++j);setTimeout(typeName,55);}
-    else setTimeout(finish,650);
-  }
-  typeCode();
+  start();
 })();
 </script>
 
